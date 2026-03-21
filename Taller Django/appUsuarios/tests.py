@@ -50,3 +50,29 @@ class AuthFlowTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Las contraseñas no coinciden.")
         self.assertFalse(Usuario.objects.filter(emailUsuario="mismatch@correo.com").exists())
+
+    def test_login_exitoso_redirige_home_y_autentica_usuario(self):
+        response = self.client.post(
+            reverse("login"),
+            data={
+                "email": self.user.emailUsuario,
+                "password": "ClaveSegura123!",
+            },
+        )
+
+        self.assertRedirects(response, reverse("home"))
+        self.assertEqual(self.client.session.get("_auth_user_id"), self.user.pk)
+
+    def test_registro_exitoso_crea_usuario_y_redirige_login(self):
+        response = self.client.post(
+            reverse("registrarse"),
+            data={
+                "emailUsuario": "nuevo@correo.com",
+                "nombresUsuario": "Nuevo Registro",
+                "password": "ClaveUltraSegura123!",
+                "password2": "ClaveUltraSegura123!",
+            },
+        )
+
+        self.assertRedirects(response, reverse("login"))
+        self.assertTrue(Usuario.objects.filter(emailUsuario="nuevo@correo.com").exists())

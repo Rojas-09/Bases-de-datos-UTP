@@ -128,6 +128,19 @@ class ActualizarCantidadCarritoTests(TestCase):
         self.assertIn("error", response.json())
 
 
+class PaginasPublicasYCarritoTests(TestCase):
+    def test_paginas_publicas_cargan_correctamente(self):
+        for nombre_url in ("home", "categorias", "productos"):
+            with self.subTest(url=nombre_url):
+                response = self.client.get(reverse(nombre_url))
+                self.assertEqual(response.status_code, 200)
+
+    def test_carrito_redirige_a_login_si_usuario_anonimo(self):
+        url_carrito = reverse("carrito")
+        response = self.client.get(url_carrito)
+        self.assertRedirects(response, f"{reverse('login')}?next={url_carrito}")
+
+
 class ServiciosImagenesTests(TestCase):
     @override_settings(IMAGE_API_KEY="")
     def test_buscar_urls_imagenes_falla_sin_api_key(self):

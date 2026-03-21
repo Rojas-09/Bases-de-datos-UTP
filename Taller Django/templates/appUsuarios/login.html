@@ -2,11 +2,6 @@
 
 {% block content %}
 <h2>Iniciar sesión</h2>
-{% if messages %}
-    {% for msg in messages %}
-    <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
-    {% endfor %}
-{% endif %}
 <form method="post">
     {% csrf_token %}
     <div class="mb-3">
