@@ -2,8 +2,11 @@ from django.contrib.auth import authenticate
 from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout as auth_logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.password_validation import validate_password
 from django.shortcuts import render, redirect
 from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.views.decorators.http import require_POST
 
 from .models import Usuario
 
@@ -27,6 +30,7 @@ def login(request):
 
 
 @login_required
+@require_POST
 def logout(request):
     """Cierre de sesión."""
     auth_logout(request)
@@ -43,6 +47,14 @@ def registrarse(request):
 
         if password != password2:
             messages.error(request, "Las contraseñas no coinciden.")
+            context = {"titulo": "Registrarse"}
+            return render(request, "appUsuarios/registrarse.html", context)
+
+        try:
+            validate_password(password)
+        except ValidationError as err:
+            for message in err.messages:
+                messages.error(request, message)
             context = {"titulo": "Registrarse"}
             return render(request, "appUsuarios/registrarse.html", context)
 

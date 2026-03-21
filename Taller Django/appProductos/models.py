@@ -79,7 +79,7 @@ class Carro(models.Model):
         related_name="en_carros",
         verbose_name="Producto",
     )
-    cantidad = models.IntegerField(default=1, verbose_name="Cantidad")
+    cantidad = models.PositiveIntegerField(default=1, verbose_name="Cantidad")
     precioUnitario = models.DecimalField(
         max_digits=12,
         decimal_places=2,
