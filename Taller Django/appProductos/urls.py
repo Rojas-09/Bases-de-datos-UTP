@@ -10,4 +10,9 @@ urlpatterns = [
     ),
     path("productos/", views.todos_los_productos, name="productos"),
     path("carrito/", views.carrito, name="carrito"),
+    path(
+        "carrito/actualizar-cantidad/",
+        views.actualizar_cantidad_carrito,
+        name="actualizar_cantidad_carrito",
+    ),
 ]

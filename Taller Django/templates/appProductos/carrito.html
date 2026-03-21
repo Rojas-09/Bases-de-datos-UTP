@@ -3,7 +3,11 @@
 {% block content %}
 <h2>Mi carrito</h2>
 {% if items %}
-<table class="table">
+<table
+    class="table"
+    id="tabla-carrito"
+    data-url-actualizar="{% url 'actualizar_cantidad_carrito' %}"
+>
     <thead>
         <tr>
             <th>Producto</th>
@@ -14,18 +18,26 @@
     </thead>
     <tbody>
         {% for item in items %}
-        <tr>
+        <tr data-item-id="{{ item.id }}">
             <td>{{ item.producto.nombre }}</td>
-            <td>{{ item.cantidad }}</td>
+            <td>
+                <input
+                    type="number"
+                    min="1"
+                    value="{{ item.cantidad }}"
+                    class="form-control input-cantidad-carrito"
+                    data-item-id="{{ item.id }}"
+                >
+            </td>
             <td>${{ item.precioUnitario }}</td>
-            <td>${{ item.subtotal }}</td>
+            <td class="subtotal-item" id="subtotal-item-{{ item.id }}">${{ item.subtotal }}</td>
         </tr>
         {% endfor %}
     </tbody>
     <tfoot>
         <tr>
             <td colspan="3"><strong>Total</strong></td>
-            <td><strong>${{ total }}</strong></td>
+            <td><strong id="total-carrito">${{ total }}</strong></td>
         </tr>
     </tfoot>
 </table>

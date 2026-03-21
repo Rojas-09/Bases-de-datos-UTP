@@ -1,5 +1,10 @@
+import json
+from decimal import Decimal
+
 from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
 from django.shortcuts import render, get_object_or_404
+from django.views.decorators.http import require_POST
 
 from .models import Carro, Categoria, Producto
 
@@ -47,3 +52,48 @@ def carrito(request):
         "titulo": "Mi Carrito de Compras",
     }
     return render(request, "appProductos/carrito.html", context)
+
+
+@login_required
+@require_POST
+def actualizar_cantidad_carrito(request):
+    """Actualiza por AJAX la cantidad de un ítem pendiente del carrito."""
+    if request.headers.get("X-Requested-With") != "XMLHttpRequest":
+        return JsonResponse({"error": "Solicitud inválida."}, status=400)
+
+    try:
+        data = json.loads(request.body)
+    except (TypeError, json.JSONDecodeError):
+        return JsonResponse({"error": "JSON inválido."}, status=400)
+
+    item_id = data.get("item_id")
+    cantidad = data.get("cantidad")
+
+    try:
+        cantidad = int(cantidad)
+    except (TypeError, ValueError):
+        return JsonResponse({"error": "La cantidad debe ser un entero."}, status=400)
+
+    if cantidad < 1:
+        return JsonResponse({"error": "La cantidad debe ser mayor o igual a 1."}, status=400)
+
+    item = get_object_or_404(
+        Carro,
+        id=item_id,
+        usuario=request.user,
+        estado="pendiente",
+    )
+    item.cantidad = cantidad
+    item.save(update_fields=["cantidad"])
+
+    items_usuario = Carro.objects.filter(usuario=request.user, estado="pendiente")
+    total_carrito = sum((carrito_item.subtotal for carrito_item in items_usuario), Decimal("0.00"))
+
+    return JsonResponse(
+        {
+            "item_id": item.id,
+            "cantidad": item.cantidad,
+            "subtotal": str(item.subtotal),
+            "total_carrito": str(total_carrito),
+        }
+    )
