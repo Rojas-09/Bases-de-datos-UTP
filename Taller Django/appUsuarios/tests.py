@@ -26,8 +26,8 @@ class AuthFlowTests(TestCase):
         response = self.client.post(
             reverse("registrarse"),
             data={
-                "email": "nuevo@correo.com",
-                "nombres": "Nuevo Usuario",
+                "emailUsuario": "nuevo@correo.com",
+                "nombresUsuario": "Nuevo Usuario",
                 "password": "123",
                 "password2": "123",
             },
@@ -35,3 +35,18 @@ class AuthFlowTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Usuario.objects.filter(emailUsuario="nuevo@correo.com").exists())
+
+    def test_registro_rechaza_passwords_distintas(self):
+        response = self.client.post(
+            reverse("registrarse"),
+            data={
+                "emailUsuario": "mismatch@correo.com",
+                "nombresUsuario": "Usuario Mismatch",
+                "password": "ClaveSegura123!",
+                "password2": "OtraClave123!",
+            },
+            follow=True,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Las contraseñas no coinciden.")
+        self.assertFalse(Usuario.objects.filter(emailUsuario="mismatch@correo.com").exists())
