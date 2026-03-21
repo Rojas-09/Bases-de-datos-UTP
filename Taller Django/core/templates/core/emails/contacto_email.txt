@@ -1,0 +1,8 @@
+Nuevo mensaje de contacto desde WorkShopDjango
+
+Nombre: {{ nombre }}
+Correo: {{ correo }}
+Asunto: {{ asunto }}
+
+Mensaje:
+{{ mensaje }}

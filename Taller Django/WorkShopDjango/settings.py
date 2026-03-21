@@ -10,7 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
+
+from .settings_utils import env_to_bool, env_to_list
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,12 +23,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-*b_0*04_st3dr1^b+%zpo9(=#ix_(ka*y6!(sn%h6^9b$1k+u8"
+SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-local-dev-key-change-me")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env_to_bool(os.getenv("DEBUG"), default=True)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env_to_list(
+    os.getenv("ALLOWED_HOSTS"),
+    default=["localhost", "127.0.0.1"],
+)
 
 
 # Application definition
@@ -127,3 +133,18 @@ LOGIN_URL = "login"
 # Configuración de media (imágenes de productos)
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+# Configuración de correo electrónico
+default_email_backend = (
+    "django.core.mail.backends.console.EmailBackend"
+    if DEBUG
+    else "django.core.mail.backends.smtp.EmailBackend"
+)
+
+EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", default_email_backend)
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env_to_bool(os.getenv("EMAIL_USE_TLS", "true"))
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@localhost")

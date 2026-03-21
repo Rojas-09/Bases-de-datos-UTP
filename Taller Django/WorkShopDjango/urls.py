@@ -25,6 +25,7 @@ from core import views
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", views.home, name="home"),
+    path("contacto/", views.contacto, name="contacto"),
     path("productos/", include("appProductos.urls")),
     path("usuario/", include("appUsuarios.urls")),
 ]

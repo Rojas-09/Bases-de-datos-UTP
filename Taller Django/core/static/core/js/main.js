@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const urlActualizar = tablaCarrito.dataset.urlActualizar;
+    const mensajesCarrito = document.getElementById('carrito-mensajes');
 
     const getCookie = (name) => {
         let cookieValue = null;
@@ -30,10 +31,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const csrfToken = getCookie('csrftoken');
     const inputsCantidad = tablaCarrito.querySelectorAll('.input-cantidad-carrito');
 
+    const mostrarMensaje = (tipo, mensaje) => {
+        if (!mensajesCarrito) {
+            return;
+        }
+
+        mensajesCarrito.innerHTML = `
+            <div class="alert alert-${tipo} mb-0" role="alert">
+                ${mensaje}
+            </div>
+        `;
+    };
+
     inputsCantidad.forEach((input) => {
         input.addEventListener('change', async (event) => {
-            const itemId = event.target.dataset.itemId;
-            const cantidad = event.target.value;
+            const inputCantidad = event.target;
+            const itemId = inputCantidad.dataset.itemId;
+            const cantidad = inputCantidad.value;
+
+            inputCantidad.disabled = true;
 
             try {
                 const respuesta = await fetch(urlActualizar, {
@@ -52,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await respuesta.json();
 
                 if (!respuesta.ok) {
-                    alert(data.error || 'No fue posible actualizar la cantidad.');
+                    mostrarMensaje('danger', data.error || 'No fue posible actualizar la cantidad.');
                     return;
                 }
 
@@ -65,8 +81,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (totalElemento) {
                     totalElemento.textContent = `$${data.total_carrito}`;
                 }
+                mostrarMensaje('success', 'Cantidad actualizada correctamente.');
             } catch (error) {
-                alert('Error de conexión al actualizar el carrito.');
+                mostrarMensaje('danger', 'Error de conexión al actualizar el carrito.');
+            } finally {
+                inputCantidad.disabled = false;
             }
         });
     });
