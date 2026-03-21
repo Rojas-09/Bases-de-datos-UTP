@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Registrarse</h2>
+{% if messages %}
+    {% for msg in messages %}
+    <div class="alert alert-{{ msg.tags }}">{{ msg }}</div>
+    {% endfor %}
+{% endif %}
+<form method="post">
+    {% csrf_token %}
+    <div class="mb-3">
+        <label for="email" class="form-label">Correo electrónico</label>
+        <input type="email" class="form-control" id="email" name="email" required>
+    </div>
+    <div class="mb-3">
+        <label for="nombres" class="form-label">Nombres</label>
+        <input type="text" class="form-control" id="nombres" name="nombres" required>
+    </div>
+    <div class="mb-3">
+        <label for="password" class="form-label">Contraseña</label>
+        <input type="password" class="form-control" id="password" name="password" required>
+    </div>
+    <div class="mb-3">
+        <label for="password2" class="form-label">Confirmar contraseña</label>
+        <input type="password" class="form-control" id="password2" name="password2" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Registrarse</button>
+    <a href="{% url 'ingresar' %}" class="btn btn-link">¿Ya tienes cuenta? Ingresa</a>
+</form>
+{% endblock %}

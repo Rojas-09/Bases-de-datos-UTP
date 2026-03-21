@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Categorías</h2>
+<div class="row">
+    {% for cat in categorias %}
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ cat.descripCategoria }}</h5>
+                <a href="{% url 'productos_por_categoria' cat.id %}" class="btn btn-primary">
+                    Ver productos
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>No hay categorías registradas.</p>
+    {% endfor %}
+</div>
+{% endblock %}

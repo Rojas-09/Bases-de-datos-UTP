@@ -122,6 +122,7 @@ STATICFILES_DIRS = [BASE_DIR / "core" / "static"]
 
 # Modelo de usuario personalizado
 AUTH_USER_MODEL = "appUsuarios.Usuario"
+LOGIN_URL = "login"
 
 # Configuración de media (imágenes de productos)
 MEDIA_URL = "/media/"

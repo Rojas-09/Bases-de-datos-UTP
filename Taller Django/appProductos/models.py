@@ -13,14 +13,14 @@ class Categoria(models.Model):
 
     class Meta:
         verbose_name = "Categoría"
-        verbose_name_plural = "Categorías"
+        verbose_name_plural = "Categorías de productos"
 
     def __str__(self):
         return self.descripCategoria
 
 
 class Producto(models.Model):
-    """Modelo de producto basado en el diagrama de la BD."""
+    """Modelo de producto"""
 
     nombre = models.CharField(max_length=50, verbose_name="Nombre")
     descripcion = models.CharField(max_length=300, verbose_name="Descripción")
@@ -38,13 +38,13 @@ class Producto(models.Model):
     unidad = models.CharField(max_length=20, verbose_name="Unidad")
     existencia = models.IntegerField(default=0, verbose_name="Existencia")
     imgGrande = models.ImageField(
-        upload_to="productos/grande/",
+        upload_to="productos",
         blank=True,
         null=True,
         verbose_name="Imagen grande",
     )
     imgPeque = models.ImageField(
-        upload_to="productos/pequeña/",
+        upload_to="iconos",
         blank=True,
         null=True,
         verbose_name="Imagen pequeña",

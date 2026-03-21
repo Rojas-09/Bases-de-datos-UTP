@@ -1,4 +1,8 @@
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from django.contrib.auth.models import (
+    AbstractBaseUser,
+    BaseUserManager,
+    PermissionsMixin,
+)
 from django.db import models
 
 
@@ -9,12 +13,16 @@ class UsuarioManager(BaseUserManager):
         if not emailUsuario:
             raise ValueError("El email es obligatorio")
         emailUsuario = self.normalize_email(emailUsuario)
-        user = self.model(emailUsuario=emailUsuario, nombresUsuario=nombresUsuario, **extra_fields)
+        user = self.model(
+            emailUsuario=emailUsuario, nombresUsuario=nombresUsuario, **extra_fields
+        )
         user.set_password(password)
         user.save(using=self._db)
         return user
 
-    def create_superuser(self, emailUsuario, nombresUsuario, password=None, **extra_fields):
+    def create_superuser(
+        self, emailUsuario, nombresUsuario, password=None, **extra_fields
+    ):
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         return self.create_user(emailUsuario, nombresUsuario, password, **extra_fields)

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Todos los productos</h2>
+<div class="row">
+    {% for prod in productos %}
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            {% if prod.imgPeque %}
+            <img src="{{ prod.imgPeque.url }}" class="card-img-top" alt="{{ prod.nombre }}">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ prod.nombre }}</h5>
+                <p class="card-text">{{ prod.descripcion }}</p>
+                <p><strong>${{ prod.precioUnitario }}</strong> — {{ prod.unidad }}</p>
+                <p>Categoría: {{ prod.categoria.descripCategoria }}</p>
+                <p>Existencia: {{ prod.existencia }}</p>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>No hay productos registrados.</p>
+    {% endfor %}
+</div>
+{% endblock %}
