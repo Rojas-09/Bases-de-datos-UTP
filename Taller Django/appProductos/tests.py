@@ -1,10 +1,13 @@
 import json
 from decimal import Decimal
+from unittest.mock import MagicMock, patch
 
 from django.test import TestCase
+from django.test.utils import override_settings
 from django.urls import reverse
 
 from .models import Carro, Categoria, Producto
+from .services import buscar_urls_imagenes_producto
 from appUsuarios.models import Usuario
 
 
@@ -123,3 +126,38 @@ class ActualizarCantidadCarritoTests(TestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertIn("error", response.json())
+
+
+class ServiciosImagenesTests(TestCase):
+    @override_settings(IMAGE_API_KEY="")
+    def test_buscar_urls_imagenes_falla_sin_api_key(self):
+        with self.assertRaises(RuntimeError) as ctx:
+            buscar_urls_imagenes_producto("manzana frutas")
+        self.assertIn("falta IMAGE_API_KEY", str(ctx.exception))
+
+    @override_settings(IMAGE_API_KEY="clave-prueba", IMAGE_API_BASE_URL="https://api.pexels.com/v1")
+    @patch("appProductos.services.urlopen")
+    def test_buscar_urls_imagenes_retorna_medium_y_large(self, mock_urlopen):
+        respuesta = MagicMock()
+        respuesta.read.return_value = (
+            b'{"photos":[{"src":{"medium":"https://img/med.jpg","large":"https://img/lg.jpg"}}]}'
+        )
+        mock_urlopen.return_value.__enter__.return_value = respuesta
+
+        pequena, grande = buscar_urls_imagenes_producto("manzana frutas")
+
+        self.assertEqual(pequena, "https://img/med.jpg")
+        self.assertEqual(grande, "https://img/lg.jpg")
+
+    @override_settings(IMAGE_API_KEY="clave-prueba")
+    @patch("appProductos.services.urlopen")
+    def test_buscar_urls_imagenes_falla_respuesta_malformada(self, mock_urlopen):
+        respuesta = MagicMock()
+        respuesta.read.return_value = b'{"photos":[{"src":{"medium":"https://img/med.jpg"}}]}'
+        mock_urlopen.return_value.__enter__.return_value = respuesta
+
+        with self.assertRaises(RuntimeError) as ctx:
+            buscar_urls_imagenes_producto("manzana frutas")
+
+        self.assertIn("formato esperado", str(ctx.exception))
+

@@ -148,3 +148,23 @@ EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_to_bool(os.getenv("EMAIL_USE_TLS", "true"))
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@localhost")
+
+# Integración con API de imágenes de productos
+IMAGE_API_KEY = os.getenv("IMAGE_API_KEY", "")
+IMAGE_API_BASE_URL = os.getenv("IMAGE_API_BASE_URL", "https://api.pexels.com/v1")
+
+# Seguridad web (producción)
+CSRF_TRUSTED_ORIGINS = env_to_list(os.getenv("CSRF_TRUSTED_ORIGINS"), default=[])
+SESSION_COOKIE_SECURE = env_to_bool(
+    os.getenv("SESSION_COOKIE_SECURE"),
+    default=not DEBUG,
+)
+CSRF_COOKIE_SECURE = env_to_bool(
+    os.getenv("CSRF_COOKIE_SECURE"),
+    default=not DEBUG,
+)
+SESSION_COOKIE_HTTPONLY = True
+# Debe mantenerse en False si el frontend lee csrftoken desde cookies para AJAX.
+CSRF_COOKIE_HTTPONLY = env_to_bool(os.getenv("CSRF_COOKIE_HTTPONLY"), default=False)
+SESSION_COOKIE_SAMESITE = os.getenv("SESSION_COOKIE_SAMESITE", "Lax")
+CSRF_COOKIE_SAMESITE = os.getenv("CSRF_COOKIE_SAMESITE", "Lax")
