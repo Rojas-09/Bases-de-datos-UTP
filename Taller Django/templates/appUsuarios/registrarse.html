@@ -1,61 +1,71 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Registrarse</h2>
-<form method="post">
-    {% csrf_token %}
-    {% if form.non_field_errors %}
-    <div class="alert alert-danger">
-        {% for error in form.non_field_errors %}
-        <div>{{ error }}</div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    <div class="mb-3">
-        <label for="{{ form.emailUsuario.id_for_label }}" class="form-label">Correo electrónico</label>
-        {{ form.emailUsuario }}
-        {% if form.emailUsuario.errors %}
-        <div class="invalid-feedback d-block">
-            {% for error in form.emailUsuario.errors %}
-            <div>{{ error }}</div>
-            {% endfor %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+                <h2 class="h4 mb-3 text-primary">Registro de usuario</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="{{ form.emailUsuario.id_for_label }}" class="form-label">Correo electrónico</label>
+                        {{ form.emailUsuario }}
+                        {% if form.emailUsuario.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.emailUsuario.errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.nombresUsuario.id_for_label }}" class="form-label">Nombres</label>
+                        {{ form.nombresUsuario }}
+                        {% if form.nombresUsuario.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.nombresUsuario.errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.password.id_for_label }}" class="form-label">Contraseña</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.password.errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label">Confirmar contraseña</label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.password2.errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Registrarse</button>
+                        <a href="{% url 'login' %}" class="btn btn-outline-secondary">¿Ya tienes cuenta? Ingresa</a>
+                    </div>
+                </form>
+            </div>
         </div>
-        {% endif %}
     </div>
-    <div class="mb-3">
-        <label for="{{ form.nombresUsuario.id_for_label }}" class="form-label">Nombres</label>
-        {{ form.nombresUsuario }}
-        {% if form.nombresUsuario.errors %}
-        <div class="invalid-feedback d-block">
-            {% for error in form.nombresUsuario.errors %}
-            <div>{{ error }}</div>
-            {% endfor %}
-        </div>
-        {% endif %}
-    </div>
-    <div class="mb-3">
-        <label for="{{ form.password.id_for_label }}" class="form-label">Contraseña</label>
-        {{ form.password }}
-        {% if form.password.errors %}
-        <div class="invalid-feedback d-block">
-            {% for error in form.password.errors %}
-            <div>{{ error }}</div>
-            {% endfor %}
-        </div>
-        {% endif %}
-    </div>
-    <div class="mb-3">
-        <label for="{{ form.password2.id_for_label }}" class="form-label">Confirmar contraseña</label>
-        {{ form.password2 }}
-        {% if form.password2.errors %}
-        <div class="invalid-feedback d-block">
-            {% for error in form.password2.errors %}
-            <div>{{ error }}</div>
-            {% endfor %}
-        </div>
-        {% endif %}
-    </div>
-    <button type="submit" class="btn btn-primary">Registrarse</button>
-    <a href="{% url 'login' %}" class="btn btn-link">¿Ya tienes cuenta? Ingresa</a>
-</form>
+</div>
 {% endblock %}

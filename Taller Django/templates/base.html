@@ -3,18 +3,38 @@
 <html lang="es">
 {% include "includes/head.html" %}
 <body>
+    <header class="app-header shadow-sm">
+        <div class="container py-3 d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="app-title m-0">SUPERMARKET</h1>
+                {% if user.is_authenticated %}
+                    <small class="text-muted">Hola, {{ user.nombresUsuario }} ({{ user.get_tipoUsuario_display }})</small>
+                {% else %}
+                    <small class="text-muted">Bienvenido, visitante</small>
+                {% endif %}
+            </div>
+            <img class="app-logo" src="{% static 'core/img/supermarket.png' %}" alt="Logo SuperMarket">
+        </div>
+    </header>
 
     {% include "includes/nav.html" %}
 
     <main class="main-content">
-        {% include "includes/messages.html" %}
-        {% block content %}
-        {% endblock %}
+        <div class="container py-4">
+            {% include "includes/messages.html" %}
+            {% block content %}
+            {% endblock %}
+        </div>
     </main>
 
     {% include "includes/footer.html" %}
 
     <script src="{% static 'core/js/main.js' %}"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"
+    ></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

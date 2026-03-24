@@ -3,6 +3,15 @@
 {% block title %}Inicio — WorkShopDjango{% endblock %}
 
 {% block content %}
-<h1>Bienvenido a WorkShopDjango</h1>
-<p>El proyecto está configurado correctamente. ¡Empieza a construir!</p>
+<section class="card border-0 shadow-sm p-4 p-md-5 text-center">
+    <h1 class="display-6 fw-bold text-primary mb-3">Bienvenido a SuperMarket</h1>
+    <p class="lead text-muted mb-4">
+        Tu tienda en línea para explorar categorías, gestionar carrito y realizar seguimiento de pedidos.
+    </p>
+    <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a href="{% url 'categorias' %}" class="btn btn-primary">Ver categorías</a>
+        <a href="{% url 'productos' %}" class="btn btn-outline-primary">Explorar productos</a>
+        <a href="{% url 'contacto' %}" class="btn btn-light border">Contáctanos</a>
+    </div>
+</section>
 {% endblock %}

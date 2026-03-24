@@ -1,48 +1,55 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Mi carrito</h2>
+<section class="mb-4">
+    <h2 class="h4 text-primary mb-2">Mi carrito</h2>
+    <p class="text-muted">Ajusta cantidades y revisa tu total en tiempo real.</p>
+</section>
 <div id="carrito-mensajes" class="mb-3" aria-live="polite"></div>
 {% if items %}
-<table
-    class="table"
-    id="tabla-carrito"
-    data-url-actualizar="{% url 'actualizar_cantidad_carrito' %}"
->
-    <thead>
-        <tr>
-            <th>Producto</th>
-            <th>Cantidad</th>
-            <th>Precio unit.</th>
-            <th>Subtotal</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for item in items %}
-        <tr data-item-id="{{ item.id }}">
-            <td>{{ item.producto.nombre }}</td>
-            <td>
-                <input
-                    type="number"
-                    min="1"
-                    value="{{ item.cantidad }}"
-                    class="form-control input-cantidad-carrito"
-                    data-item-id="{{ item.id }}"
-                >
-            </td>
-            <td>${{ item.precioUnitario }}</td>
-            <td class="subtotal-item" id="subtotal-item-{{ item.id }}">${{ item.subtotal }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-    <tfoot>
-        <tr>
-            <td colspan="3"><strong>Total</strong></td>
-            <td><strong id="total-carrito">${{ total }}</strong></td>
-        </tr>
-    </tfoot>
-</table>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table
+            class="table table-hover align-middle mb-0"
+            id="tabla-carrito"
+            data-url-actualizar="{% url 'actualizar_cantidad_carrito' %}"
+        >
+            <thead class="table-light">
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio unit.</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr data-item-id="{{ item.id }}">
+                    <td>{{ item.producto.nombre }}</td>
+                    <td style="max-width: 120px;">
+                        <input
+                            type="number"
+                            min="1"
+                            value="{{ item.cantidad }}"
+                            class="form-control input-cantidad-carrito"
+                            data-item-id="{{ item.id }}"
+                        >
+                    </td>
+                    <td>${{ item.precioUnitario }}</td>
+                    <td class="subtotal-item fw-semibold" id="subtotal-item-{{ item.id }}">${{ item.subtotal }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="table-light">
+                    <td colspan="3"><strong>Total</strong></td>
+                    <td><strong id="total-carrito" class="text-primary">${{ total }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
 {% else %}
-<p>Tu carrito está vacío.</p>
+<div class="alert alert-info mb-0">Tu carrito está vacío.</div>
 {% endif %}
 {% endblock %}
