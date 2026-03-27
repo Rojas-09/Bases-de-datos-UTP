@@ -9,6 +9,15 @@ body {
     color: #1f2937;
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #0ea5e9;
+    outline-offset: 2px;
+}
+
 .app-header {
     background: #ffffff;
 }
@@ -56,6 +65,31 @@ body {
 .btn-primary:focus {
     background-color: #0c5e57;
     border-color: #0c5e57;
+}
+
+.btn-outline-primary {
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-color: var(--brand-primary);
+    color: #fff;
+}
+
+@media (max-width: 576px) {
+    .app-title {
+        font-size: 1.4rem;
+    }
+
+    .app-logo {
+        width: 96px;
+    }
+
+    .producto-thumb {
+        height: 140px;
+    }
 }
 
 .text-primary {

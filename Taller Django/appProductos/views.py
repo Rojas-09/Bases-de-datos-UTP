@@ -1,6 +1,8 @@
 import json
+import logging
 
 from django.db import transaction
+from django.core.paginator import Paginator
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.conf import settings
@@ -12,6 +14,8 @@ from django.views.decorators.http import require_POST
 
 from .models import Carro, Categoria, Producto
 from .helpers import consultar_carro
+
+logger = logging.getLogger(__name__)
 
 
 def categorias(request):
@@ -27,21 +31,51 @@ def categorias(request):
 def productos_por_categoria(request, categoria_id):
     """Lista productos filtrados por categoría."""
     categoria = get_object_or_404(Categoria, pk=categoria_id)
+    q = request.GET.get("q", "").strip()
+    ordenar = request.GET.get("ordenar", "nombre")
     productos = Producto.objects.filter(categoria=categoria)
+    if q:
+        productos = productos.filter(nombre__icontains=q)
+    if ordenar == "precio":
+        productos = productos.order_by("precioUnitario", "nombre")
+    elif ordenar == "existencia":
+        productos = productos.order_by("-existencia", "nombre")
+    else:
+        productos = productos.order_by("nombre")
+    paginator = Paginator(productos, 9)
+    page_obj = paginator.get_page(request.GET.get("page"))
     context = {
         "categoria": categoria,
-        "productos": productos,
+        "productos": page_obj.object_list,
+        "page_obj": page_obj,
         "titulo": f"Productos de {categoria.descripCategoria}",
+        "q": q,
+        "ordenar": ordenar,
     }
     return render(request, "appProductos/productos_por_categoria.html", context)
 
 
 def todos_los_productos(request):
     """Lista todos los productos."""
-    productos = Producto.objects.all()
+    q = request.GET.get("q", "").strip()
+    ordenar = request.GET.get("ordenar", "nombre")
+    productos = Producto.objects.select_related("categoria")
+    if q:
+        productos = productos.filter(nombre__icontains=q)
+    if ordenar == "precio":
+        productos = productos.order_by("precioUnitario", "nombre")
+    elif ordenar == "existencia":
+        productos = productos.order_by("-existencia", "nombre")
+    else:
+        productos = productos.order_by("nombre")
+    paginator = Paginator(productos, 9)
+    page_obj = paginator.get_page(request.GET.get("page"))
     context = {
-        "productos": productos,
+        "productos": page_obj.object_list,
+        "page_obj": page_obj,
         "titulo": "Todos los Productos",
+        "q": q,
+        "ordenar": ordenar,
     }
     return render(request, "appProductos/productos.html", context)
 
@@ -175,7 +209,18 @@ def pagar_carrito(request):
             to=[request.user.emailUsuario],
         )
         email.content_subtype = "html"
-        email.send()
+        try:
+            email.send()
+        except Exception:
+            logger.exception(
+                "Fallo al enviar factura de compra",
+                extra={"usuario": request.user.emailUsuario},
+            )
+            messages.error(
+                request,
+                "No fue posible enviar la factura por correo. Intenta nuevamente.",
+            )
+            return redirect("carrito")
 
         for item in items:
             producto = item.producto
