@@ -61,10 +61,14 @@ class Producto(models.Model):
 class Carro(models.Model):
     """Modelo del carrito de compras basado en el diagrama de la BD."""
 
+    ESTADO_ACTIVO = "activo"
+    ESTADO_COMPRADO = "comprado"
+    ESTADO_ANULADO = "anulado"
+
     ESTADO_CHOICES = [
-        ("pendiente", "Pendiente"),
-        ("pagado", "Pagado"),
-        ("cancelado", "Cancelado"),
+        (ESTADO_ACTIVO, "Activo"),
+        (ESTADO_COMPRADO, "Comprado"),
+        (ESTADO_ANULADO, "Anulado"),
     ]
 
     usuario = models.ForeignKey(
@@ -88,7 +92,7 @@ class Carro(models.Model):
     estado = models.CharField(
         max_length=10,
         choices=ESTADO_CHOICES,
-        default="pendiente",
+        default=ESTADO_ACTIVO,
         verbose_name="Estado",
     )
     fechaCompra = models.DateTimeField(
@@ -107,3 +111,8 @@ class Carro(models.Model):
     def subtotal(self):
         """Calcula el subtotal (precio × cantidad)."""
         return self.precioUnitario * self.cantidad
+
+    @property
+    def valUnit(self):
+        """Alias semántico para el valor unitario al momento de agregar."""
+        return self.precioUnitario

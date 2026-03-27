@@ -1,12 +1,17 @@
 import json
-from decimal import Decimal
 
+from django.db import transaction
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.conf import settings
+from django.core.mail import EmailMessage
 from django.http import JsonResponse
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
+from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
 
 from .models import Carro, Categoria, Producto
+from .helpers import consultar_carro
 
 
 def categorias(request):
@@ -41,16 +46,45 @@ def todos_los_productos(request):
     return render(request, "appProductos/productos.html", context)
 
 
+def detalle_producto(request, producto_id):
+    producto = get_object_or_404(Producto, pk=producto_id)
+    context = {
+        "producto": producto,
+        "titulo": f"Detalle de {producto.nombre}",
+    }
+    return render(request, "appProductos/detalle_producto.html", context)
+
+
+@login_required
+@require_POST
+def agregar_al_carrito(request, producto_id):
+    producto = get_object_or_404(Producto, pk=producto_id)
+    if producto.existencia < 1:
+        messages.error(request, "Este producto no tiene inventario disponible.")
+        return redirect("detalle_producto", producto_id=producto.id)
+
+    item, creado = Carro.objects.get_or_create(
+        usuario=request.user,
+        producto=producto,
+        estado=Carro.ESTADO_ACTIVO,
+        defaults={"cantidad": 1, "precioUnitario": producto.precioUnitario},
+    )
+    if not creado:
+        if item.cantidad + 1 > producto.existencia:
+            messages.error(request, "No puedes agregar más unidades que las disponibles.")
+            return redirect("carrito")
+        item.cantidad += 1
+        item.save(update_fields=["cantidad"])
+
+    messages.success(request, f"{producto.nombre} fue agregado al carrito.")
+    return redirect("carrito")
+
+
 @login_required
 def carrito(request):
     """Muestra el carrito del usuario autenticado."""
-    items = Carro.objects.filter(usuario=request.user, estado="pendiente")
-    total = sum(item.subtotal for item in items)
-    context = {
-        "items": items,
-        "total": total,
-        "titulo": "Mi Carrito de Compras",
-    }
+    context = consultar_carro(request.user)
+    context["titulo"] = "Mi Carrito de Compras"
     return render(request, "appProductos/carrito.html", context)
 
 
@@ -81,19 +115,74 @@ def actualizar_cantidad_carrito(request):
         Carro,
         id=item_id,
         usuario=request.user,
-        estado="pendiente",
+        estado=Carro.ESTADO_ACTIVO,
     )
+    if cantidad > item.producto.existencia:
+        return JsonResponse(
+            {"error": "La cantidad supera el inventario disponible."},
+            status=400,
+        )
     item.cantidad = cantidad
     item.save(update_fields=["cantidad"])
 
-    items_usuario = Carro.objects.filter(usuario=request.user, estado="pendiente")
-    total_carrito = sum((carrito_item.subtotal for carrito_item in items_usuario), Decimal("0.00"))
+    contexto = consultar_carro(request.user)
 
     return JsonResponse(
         {
             "item_id": item.id,
             "cantidad": item.cantidad,
             "subtotal": str(item.subtotal),
-            "total_carrito": str(total_carrito),
+            "subtotal_carrito": str(contexto["subtotal"]),
+            "iva": str(contexto["iva"]),
+            "envio": str(contexto["envio"]),
+            "total_carrito": str(contexto["total"]),
         }
     )
+
+
+@login_required
+@require_POST
+def pagar_carrito(request):
+    with transaction.atomic():
+        items = (
+            Carro.objects.select_for_update()
+            .select_related("producto")
+            .filter(usuario=request.user, estado=Carro.ESTADO_ACTIVO)
+            .order_by("id")
+        )
+        if not items.exists():
+            messages.warning(request, "Tu carrito está vacío.")
+            return redirect("carrito")
+
+        for item in items:
+            if item.cantidad > item.producto.existencia:
+                messages.error(
+                    request,
+                    f"No hay inventario suficiente para {item.producto.nombre}.",
+                )
+                return redirect("carrito")
+
+        contexto = consultar_carro(request.user)
+        contexto_email = {
+            "usuario": request.user,
+            **contexto,
+        }
+        html_body = render_to_string("appProductos/html_email.html", contexto_email)
+        email = EmailMessage(
+            subject="Factura de compra - SuperMarket",
+            body=html_body,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[request.user.emailUsuario],
+        )
+        email.content_subtype = "html"
+        email.send()
+
+        for item in items:
+            producto = item.producto
+            producto.existencia -= item.cantidad
+            producto.save(update_fields=["existencia"])
+
+        items.update(estado=Carro.ESTADO_COMPRADO)
+
+    messages.success(request, "Pago realizado. Revisa tu correo para ver la factura.")
+    return redirect("categorias")

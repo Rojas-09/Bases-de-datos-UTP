@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Factura SuperMarket</title>
+</head>
+<body>
+    <h2>Factura de compra</h2>
+    <p>Hola {{ usuario.nombresUsuario }}, gracias por tu compra.</p>
+    <table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Valor unitario</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.producto.nombre }}</td>
+                <td>{{ item.cantidad }}</td>
+                <td>${{ item.precioUnitario }}</td>
+                <td>${{ item.subtotal }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p><strong>Subtotal:</strong> ${{ subtotal }}</p>
+    <p><strong>IVA (19%):</strong> ${{ iva }}</p>
+    <p><strong>Envío:</strong> ${{ envio }}</p>
+    <p><strong>Total pagado:</strong> ${{ total }}</p>
+</body>
+</html>

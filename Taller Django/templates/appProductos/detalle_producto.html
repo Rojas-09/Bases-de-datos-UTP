@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="mb-4">
+    <h2 class="h4 text-primary mb-2">{{ producto.nombre }}</h2>
+    <p class="text-muted">{{ producto.categoria.descripCategoria }}</p>
+</section>
+
+<div class="card border-0 shadow-sm">
+    <div class="row g-0">
+        <div class="col-md-5">
+            {% if producto.imgGrande %}
+            <img src="{{ producto.imgGrande.url }}" class="img-fluid rounded-start" alt="{{ producto.nombre }}">
+            {% elif producto.imgPeque %}
+            <img src="{{ producto.imgPeque.url }}" class="img-fluid rounded-start" alt="{{ producto.nombre }}">
+            {% endif %}
+        </div>
+        <div class="col-md-7">
+            <div class="card-body">
+                <p class="card-text">{{ producto.descripcion }}</p>
+                <p class="mb-1"><strong>Precio:</strong> ${{ producto.precioUnitario }}</p>
+                <p class="mb-1"><strong>Unidad:</strong> {{ producto.unidad }}</p>
+                <p class="mb-3"><strong>Existencia:</strong> {{ producto.existencia }}</p>
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'agregar_al_carrito' producto.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary">Agregar al carrito</button>
+                </form>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-primary">Inicia sesión para comprar</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

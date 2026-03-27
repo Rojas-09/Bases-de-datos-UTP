@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "core",
     "appUsuarios",
     "appProductos",
+    "widget_tweaks",
 ]
 
 MIDDLEWARE = [
@@ -125,6 +126,7 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "core" / "static"]
+STATIC_ROOT = BASE_DIR / os.getenv("STATIC_ROOT", "staticfiles")
 
 # Modelo de usuario personalizado
 AUTH_USER_MODEL = "appUsuarios.Usuario"

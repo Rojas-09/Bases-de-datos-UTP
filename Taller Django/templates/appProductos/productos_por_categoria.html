@@ -17,6 +17,15 @@
                 <p class="card-text">{{ prod.descripcion }}</p>
                 <p class="mb-1"><strong>${{ prod.precioUnitario }}</strong> — {{ prod.unidad }}</p>
                 <p class="mt-auto"><span class="badge text-bg-light border">Existencia: {{ prod.existencia }}</span></p>
+                <div class="d-flex gap-2 mt-3">
+                    <a href="{% url 'detalle_producto' prod.id %}" class="btn btn-outline-primary btn-sm">Ver detalle</a>
+                    {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'agregar_al_carrito' prod.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-sm">Agregar al carrito</button>
+                    </form>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>

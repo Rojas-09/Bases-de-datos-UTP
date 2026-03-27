@@ -4,7 +4,7 @@
 
 1. Crear y activar entorno virtual.
 2. Instalar dependencias:
-   - `pip install django`
+   - `pip install django django-widget-tweaks pillow`
 3. Ejecutar migraciones:
    - `python manage.py migrate`
 4. Iniciar servidor:
@@ -23,6 +23,9 @@ Usa `.env.example` como referencia para configurar:
 
 - Autenticación: registro, login, logout (POST), cambio de contraseña.
 - Catálogo: categorías, productos por categoría, listado general.
-- Carrito: actualización de cantidades por AJAX con CSRF y mensajes inline.
+- Detalle de producto: vista con imagen grande y botón de agregar.
+- Carrito: agregar/incrementar ítems, actualización de cantidades por AJAX con CSRF y mensajes inline.
+- Totales de compra: subtotal, IVA (19%), envío fijo y total.
+- Pago: envío de factura HTML por correo y cambio de estado del carrito a `comprado`.
 - Contacto: formulario y envío de correo con plantilla.
 - Admin: acción para completar imágenes de productos desde API externa (si `IMAGE_API_KEY` está configurada).

@@ -73,10 +73,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const subtotalElemento = document.getElementById(`subtotal-item-${data.item_id}`);
+                const subtotalCarritoElemento = document.getElementById('subtotal-carrito');
+                const ivaElemento = document.getElementById('iva-carrito');
+                const envioElemento = document.getElementById('envio-carrito');
                 const totalElemento = document.getElementById('total-carrito');
 
                 if (subtotalElemento) {
                     subtotalElemento.textContent = `$${data.subtotal}`;
+                }
+                if (subtotalCarritoElemento) {
+                    subtotalCarritoElemento.textContent = `$${data.subtotal_carrito}`;
+                }
+                if (ivaElemento) {
+                    ivaElemento.textContent = `$${data.iva}`;
+                }
+                if (envioElemento) {
+                    envioElemento.textContent = `$${data.envio}`;
                 }
                 if (totalElemento) {
                     totalElemento.textContent = `$${data.total_carrito}`;
