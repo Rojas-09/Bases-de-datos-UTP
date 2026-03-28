@@ -31,10 +31,10 @@
                         <li><a class="dropdown-item" href="{% url 'productos' %}">Todos los productos</a></li>
                     </ul>
                 </li>
-                <li class="nav-item">
-                    <form method="post" action="{% url 'logout' %}" class="d-inline">
+                <li class="nav-item d-flex align-items-center">
+                    <form method="post" action="{% url 'logout' %}" class="d-flex align-items-center m-0">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-link nav-link p-0 border-0">Salir</button>
+                        <button type="submit" class="btn btn-link nav-link nav-logout-btn px-0 border-0">Salir</button>
                     </form>
                 </li>
                 {% else %}

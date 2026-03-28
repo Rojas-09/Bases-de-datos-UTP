@@ -43,6 +43,12 @@ textarea:focus-visible {
     color: var(--brand-primary) !important;
 }
 
+.nav-logout-btn {
+    line-height: inherit;
+    display: inline-flex;
+    align-items: center;
+}
+
 .main-content {
     min-height: 60vh;
 }

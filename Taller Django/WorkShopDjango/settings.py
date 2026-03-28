@@ -14,10 +14,11 @@ import os
 import sys
 from pathlib import Path
 
-from .settings_utils import env_to_bool, env_to_list
+from .settings_utils import env_to_bool, env_to_list, load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
@@ -162,9 +163,9 @@ EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", default_email_backend)
 EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_HOST_PASSWORD = (os.getenv("EMAIL_HOST_PASSWORD", "") or "").replace(" ", "")
 EMAIL_USE_TLS = env_to_bool(os.getenv("EMAIL_USE_TLS", "true"))
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@localhost")
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or EMAIL_HOST_USER or "no-reply@localhost"
 
 # Integración con API de imágenes de productos
 IMAGE_API_KEY = os.getenv("IMAGE_API_KEY", "")
