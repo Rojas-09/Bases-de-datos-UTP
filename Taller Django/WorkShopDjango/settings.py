@@ -102,6 +102,9 @@ else:
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
             "NAME": BASE_DIR / "db.sqlite3",
+            "OPTIONS": {
+                "timeout": int(os.getenv("SQLITE_TIMEOUT", "30")),
+            },
         }
     }
 
@@ -168,8 +171,9 @@ EMAIL_USE_TLS = env_to_bool(os.getenv("EMAIL_USE_TLS", "true"))
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or EMAIL_HOST_USER or "no-reply@localhost"
 
 # Integración con API de imágenes de productos
+IMAGE_API_PROVIDER = os.getenv("IMAGE_API_PROVIDER", "pixabay").strip().lower()
 IMAGE_API_KEY = os.getenv("IMAGE_API_KEY", "")
-IMAGE_API_BASE_URL = os.getenv("IMAGE_API_BASE_URL", "https://api.pexels.com/v1")
+IMAGE_API_BASE_URL = os.getenv("IMAGE_API_BASE_URL", "https://pixabay.com/api")
 
 # Seguridad web (producción)
 CSRF_TRUSTED_ORIGINS = env_to_list(os.getenv("CSRF_TRUSTED_ORIGINS"), default=[])
